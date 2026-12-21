@@ -1,0 +1,1208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CINI MPR - Monthly Progress Report</title>
+  <style>
+    :root {
+      --cini-gold: #F19B12;
+      --cini-gold-light: #FFF4E0;
+      --cini-gold-soft: #FDE5B8;
+      --cini-maroon: #5B211F;
+      --cini-maroon-dark: #421614;
+      --bg-page: #FFFBF5;
+      --card-bg: #FFFFFF;
+      --text-main: #2A1B1A;
+      --text-muted: #6E5553;
+      --border-color: #EBD8C3;
+      --success: #1E7E34;
+      --danger: #B71C1C;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.45;
+      padding-bottom: 96px;
+    }
+
+    /* Header */
+    .header {
+      background: linear-gradient(135deg, var(--cini-maroon) 0%, var(--cini-maroon-dark) 100%);
+      color: #FFFFFF;
+      border-bottom: 5px solid var(--cini-gold);
+      padding: 16px 18px;
+      box-shadow: 0 3px 10px rgba(91, 33, 31, 0.18);
+    }
+    .header-inner {
+      max-width: 860px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .logo-box {
+      background: var(--cini-gold);
+      padding: 4px;
+      border-radius: 10px;
+      flex-shrink: 0;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.25);
+    }
+    .logo-box img {
+      display: block;
+      height: 62px;
+      width: auto;
+      border-radius: 6px;
+    }
+    .header-text h1 {
+      font-size: 1.3rem;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+      color: #FFFFFF;
+    }
+    .header-text p {
+      font-size: 0.88rem;
+      color: var(--cini-gold-soft);
+      margin-top: 2px;
+    }
+
+    /* Container */
+    .container {
+      max-width: 860px;
+      margin: 18px auto 0;
+      padding: 0 14px;
+    }
+
+    /* Setup Card */
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 6px rgba(91, 33, 31, 0.05);
+    }
+    .setup-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+    }
+    .field-group label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--cini-maroon);
+      margin-bottom: 6px;
+    }
+    .field-group select,
+    .field-group input[type="text"] {
+      width: 100%;
+      padding: 11px 12px;
+      font-size: 0.96rem;
+      border: 1.5px solid var(--border-color);
+      border-radius: 8px;
+      background-color: #FFFFFF;
+      color: var(--text-main);
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .field-group select:focus,
+    .field-group input:focus {
+      border-color: var(--cini-gold);
+      box-shadow: 0 0 0 3px rgba(241, 155, 18, 0.22);
+    }
+
+    /* Mobilizer Info Strip */
+    .info-strip {
+      display: none;
+      margin-top: 14px;
+      padding: 12px 14px;
+      background: var(--cini-gold-light);
+      border-left: 4px solid var(--cini-gold);
+      border-radius: 8px;
+      font-size: 0.9rem;
+    }
+    .info-strip.visible { display: block; }
+    .sc-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 6px;
+    }
+    .sc-badge {
+      background: var(--cini-maroon);
+      color: #FFFFFF;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    /* Toolbar (Search + Progress) */
+    .toolbar {
+      display: none;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(255, 251, 245, 0.96);
+      backdrop-filter: blur(6px);
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border-color);
+      margin-bottom: 14px;
+    }
+    .toolbar.visible { display: block; }
+    .toolbar-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      justify-content: space-between;
+    }
+    .search-box {
+      flex: 1 1 220px;
+      padding: 9px 12px;
+      border: 1.5px solid var(--border-color);
+      border-radius: 8px;
+      font-size: 0.9rem;
+      background: #FFFFFF;
+    }
+    .search-box:focus {
+      outline: none;
+      border-color: var(--cini-gold);
+    }
+    .progress-pill {
+      background: var(--cini-gold-light);
+      color: var(--cini-maroon);
+      border: 1px solid var(--cini-gold);
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .btn-clear {
+      background: transparent;
+      color: var(--cini-maroon);
+      border: 1px solid var(--border-color);
+      padding: 6px 11px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+    .btn-clear:hover { background: #FBE9E7; border-color: var(--danger); color: var(--danger); }
+
+    /* Placeholder before selecting mobilizer */
+    .empty-state {
+      text-align: center;
+      padding: 36px 20px;
+      color: var(--text-muted);
+      background: #FFFFFF;
+      border: 1.5px dashed var(--cini-gold);
+      border-radius: 12px;
+    }
+    .empty-state strong { color: var(--cini-maroon); }
+
+    /* Indicator Card */
+    .indicator-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+      transition: border-color 0.15s;
+    }
+    .indicator-card:focus-within {
+      border-color: var(--cini-gold);
+      box-shadow: 0 2px 8px rgba(241, 155, 18, 0.15);
+    }
+    .ind-header {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .sl-badge {
+      background: var(--cini-maroon);
+      color: #FFFFFF;
+      font-size: 0.8rem;
+      font-weight: 700;
+      min-width: 36px;
+      height: 26px;
+      padding: 0 8px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+    .ind-title {
+      font-size: 0.96rem;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    /* 2 or 3 SC input boxes side-by-side */
+    .sc-inputs-grid {
+      display: grid;
+      gap: 10px;
+    }
+    .sc-inputs-grid.cols-2 { grid-template-columns: repeat(2, 1fr); }
+    .sc-inputs-grid.cols-3 { grid-template-columns: repeat(3, 1fr); }
+    @media (max-width: 520px) {
+      .sc-inputs-grid.cols-3 { grid-template-columns: 1fr; }
+    }
+
+    .sc-input-box {
+      background: #FFFDF9;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+    .sc-input-box label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--cini-maroon);
+      margin-bottom: 5px;
+    }
+    .sc-input-box input[type="number"] {
+      width: 100%;
+      padding: 9px 10px;
+      font-size: 1rem;
+      font-weight: 600;
+      border: 1.5px solid #DCC5AF;
+      border-radius: 6px;
+      background: #FFFFFF;
+      color: var(--text-main);
+      outline: none;
+    }
+    .sc-input-box input[type="number"]:focus {
+      border-color: var(--cini-gold);
+      box-shadow: 0 0 0 3px rgba(241, 155, 18, 0.22);
+    }
+    .sc-input-box input.has-value {
+      background: #FFF9EE;
+      border-color: var(--cini-gold);
+    }
+    .sc-input-box input.is-invalid {
+      background: #FFEBEE;
+      border-color: var(--danger) !important;
+      box-shadow: 0 0 0 3px rgba(183, 28, 28, 0.16);
+    }
+    .sc-input-box input.is-valid {
+      background: #E8F5E9;
+      border-color: var(--success) !important;
+    }
+    .validation-note {
+      margin-top: 10px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.83rem;
+      font-weight: 600;
+      display: none;
+    }
+    .validation-note.show { display: block; }
+    .validation-note.ok {
+      background: #E8F5E9;
+      color: var(--success);
+      border: 1px solid #A5D6A7;
+    }
+    .validation-note.error {
+      background: #FFEBEE;
+      color: var(--danger);
+      border: 1px solid #EF9A9A;
+    }
+    .validation-note.warn {
+      background: #FFF8E1;
+      color: #8D4E00;
+      border: 1px solid #FFE082;
+    }
+
+    /* Sticky Bottom Action Bar */
+    .action-bar {
+      display: none;
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #FFFFFF;
+      border-top: 2px solid var(--cini-gold);
+      padding: 12px 16px;
+      box-shadow: 0 -3px 12px rgba(91, 33, 31, 0.12);
+      z-index: 30;
+    }
+    .action-bar.visible { display: block; }
+    .action-bar-inner {
+      max-width: 860px;
+      margin: 0 auto;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .draft-status {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+    .action-buttons {
+      display: flex;
+      gap: 10px;
+    }
+    .btn {
+      border: none;
+      border-radius: 8px;
+      padding: 11px 18px;
+      font-size: 0.94rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.1s, opacity 0.2s;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-primary {
+      background: var(--cini-maroon);
+      color: #FFFFFF;
+    }
+    .btn-primary:hover { background: var(--cini-maroon-dark); }
+    .btn-secondary {
+      background: var(--cini-gold);
+      color: var(--cini-maroon-dark);
+    }
+    .btn-secondary:hover { opacity: 0.92; }
+
+    /* Status Banner / Modal */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(42, 27, 26, 0.55);
+      z-index: 50;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #FFFFFF;
+      border-top: 6px solid var(--cini-gold);
+      border-radius: 12px;
+      max-width: 460px;
+      width: 100%;
+      padding: 22px;
+      text-align: center;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+    }
+    .modal h2 {
+      color: var(--cini-maroon);
+      margin-bottom: 8px;
+      font-size: 1.2rem;
+    }
+    .modal p {
+      color: var(--text-muted);
+      font-size: 0.92rem;
+      margin-bottom: 18px;
+    }
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    /* Footer */
+    .footer-credit {
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin: 24px 0 10px;
+    }
+
+    /* Print / PDF Receipt View */
+    #printReceipt { display: none; }
+    @media print {
+      body { background: #FFFFFF; padding: 0; }
+      .header, .container, .action-bar, .modal-backdrop { display: none !important; }
+      #printReceipt {
+        display: block !important;
+        padding: 12px;
+        color: #000000;
+        font-size: 11px;
+      }
+      .print-header {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        border-bottom: 2px solid #5B211F;
+        padding-bottom: 10px;
+        margin-bottom: 12px;
+      }
+      .print-header img { height: 48px; }
+      .print-meta {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 6px;
+        margin-bottom: 12px;
+        font-size: 11.5px;
+      }
+      table.print-table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+      table.print-table th, table.print-table td {
+        border: 1px solid #888;
+        padding: 4px 6px;
+        text-align: left;
+      }
+      table.print-table th {
+        background: #FFF4E0 !important;
+        color: #5B211F !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      table.print-table td.num { text-align: center; font-weight: 600; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="header">
+    <div class="header-inner">
+      <div class="logo-box">
+        <img src="data:image/jpeg;base64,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" alt="CINI Logo" />
+      </div>
+      <div class="header-text">
+        <h1>MPR (Monthly Progress Report)</h1>
+        <p id="headerSubtitle">CINI — Rural Health &amp; Nutrition Project • Jhalda II Block</p>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Selection Card -->
+    <section class="card">
+      <div class="setup-grid">
+        <div class="field-group">
+          <label for="blockSelect">Block</label>
+          <select id="blockSelect"></select>
+        </div>
+        <div class="field-group">
+          <label for="monthSelect">For The Month</label>
+          <select id="monthSelect"></select>
+        </div>
+        <div class="field-group">
+          <label for="mobilizerSelect">Name of the Mobilizer</label>
+          <select id="mobilizerSelect">
+            <option value="">-- Select Mobilizer --</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="infoStrip" class="info-strip">
+        <div><strong>Supervisor:</strong> <span id="supName"></span></div>
+        <div class="sc-badges" id="scBadges"></div>
+      </div>
+    </section>
+
+    <!-- Search & Progress Toolbar -->
+    <div id="toolbar" class="toolbar">
+      <div class="toolbar-row">
+        <input type="text" id="searchInput" class="search-box" placeholder="Search by Sl. No. or indicator keyword..." />
+        <span id="progressPill" class="progress-pill">0 / 124 Filled</span>
+        <button type="button" id="clearDraftBtn" class="btn-clear">Clear Draft</button>
+      </div>
+    </div>
+
+    <!-- Empty State -->
+    <div id="emptyState" class="empty-state">
+      Please select <strong>For The Month</strong> and <strong>Name of the Mobilizer</strong> above.<br />
+      Your assigned <strong>SC / HWC</strong> boxes will appear automatically.
+    </div>
+
+    <!-- Indicators Container -->
+    <div id="indicatorsContainer"></div>
+
+    <div class="footer-credit">Developed by Nazim Mirza</div>
+  </main>
+
+  <!-- Sticky Action Bar -->
+  <div id="actionBar" class="action-bar">
+    <div class="action-bar-inner">
+      <span id="draftStatus" class="draft-status">Auto-saved on this device</span>
+      <div class="action-buttons">
+        <button type="button" id="printBtn" class="btn btn-secondary">Save PDF Copy</button>
+        <button type="button" id="submitBtn" class="btn btn-primary">Submit MPR</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirmation / Status Modal -->
+  <div id="statusModal" class="modal-backdrop">
+    <div class="modal">
+      <h2 id="modalTitle">MPR Submitted!</h2>
+      <p id="modalMessage"></p>
+      <div class="modal-actions">
+        <button type="button" id="modalPrintBtn" class="btn btn-secondary">Download / Print PDF</button>
+        <button type="button" id="modalCloseBtn" class="btn btn-primary">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Printable Receipt Section -->
+  <div id="printReceipt"></div>
+
+  <script>
+    // =========================================================================
+    // 1. BLOCK CONFIGURATION
+    // Paste your Google Apps Script Web App URL inside scriptUrl below.
+    // To add 2 more blocks in the future, simply copy the "Jhalda II" block
+    // object below with each new block's own scriptUrl (its own workbook) and
+    // its own mobilizers list.
+    // =========================================================================
+    const BLOCKS = {
+      "Jhalda II": {
+        scriptUrl: "https://script.google.com/macros/s/AKfycbxwNdNFUd9scNek_Vuf36Wb95rygRLb_KzshkVonjHnD61_Kelif9ur8eEhF5l60KJL/exec",
+        mobilizers: [
+          {
+            "name": "Bindu Basini Kumar",
+            "supervisor": "Nazim Mirza",
+            "scs": [
+              {
+                "name": "Chekya HWC",
+                "col": "J"
+              },
+              {
+                "name": "Oldih HWC",
+                "col": "K"
+              }
+            ]
+          },
+          {
+            "name": "Chinmay Kumar",
+            "supervisor": "Suvankar Mondal",
+            "scs": [
+              {
+                "name": "Khatanga SC",
+                "col": "T"
+              },
+              {
+                "name": "Chitmu HWC",
+                "col": "U"
+              },
+              {
+                "name": "Korche HWC",
+                "col": "V"
+              }
+            ]
+          },
+          {
+            "name": "Doli Mahato",
+            "supervisor": "Suvankar Mondal",
+            "scs": [
+              {
+                "name": "Kotshila SC",
+                "col": "AD"
+              },
+              {
+                "name": "Nowhatu HWC",
+                "col": "AE"
+              }
+            ]
+          },
+          {
+            "name": "Jaba Mahato",
+            "supervisor": "Suvankar Mondal",
+            "scs": [
+              {
+                "name": "Adardih HWC",
+                "col": "Y"
+              },
+              {
+                "name": "Mutukura HWC",
+                "col": "Z"
+              }
+            ]
+          },
+          {
+            "name": "Jaladhar Kumar",
+            "supervisor": "Suvankar Mondal",
+            "scs": [
+              {
+                "name": "Bororola HWC",
+                "col": "W"
+              },
+              {
+                "name": "Damrughutu HWC",
+                "col": "X"
+              }
+            ]
+          },
+          {
+            "name": "Kakali Mahato",
+            "supervisor": "Suvankar Mondal",
+            "scs": [
+              {
+                "name": "Tatuara 1 HWC",
+                "col": "R"
+              },
+              {
+                "name": "Tatuara 2 HWC",
+                "col": "S"
+              }
+            ]
+          },
+          {
+            "name": "Krishna Pada Daibagna",
+            "supervisor": "Suvankar Mondal",
+            "scs": [
+              {
+                "name": "Uparbatri HWC",
+                "col": "AA"
+              },
+              {
+                "name": "Kochahatu HWC",
+                "col": "AB"
+              },
+              {
+                "name": "Rampur HWC",
+                "col": "AC"
+              }
+            ]
+          },
+          {
+            "name": "Mohima Roy",
+            "supervisor": "Nazim Mirza",
+            "scs": [
+              {
+                "name": "Bamnia SC",
+                "col": "D"
+              },
+              {
+                "name": "Belyadih HWC",
+                "col": "E"
+              }
+            ]
+          },
+          {
+            "name": "Moupali Kuiry",
+            "supervisor": "Nazim Mirza",
+            "scs": [
+              {
+                "name": "Jaharhatu HWC",
+                "col": "H"
+              },
+              {
+                "name": "Murguma HWC",
+                "col": "I"
+              }
+            ]
+          },
+          {
+            "name": "Preeti Patra",
+            "supervisor": "Nazim Mirza",
+            "scs": [
+              {
+                "name": "Begunkodar SC",
+                "col": "F"
+              },
+              {
+                "name": "Bortolia HWC",
+                "col": "G"
+              }
+            ]
+          },
+          {
+            "name": "Ranjit Singh Mura",
+            "supervisor": "Nazim Mirza",
+            "scs": [
+              {
+                "name": "Rigid HWC",
+                "col": "O"
+              },
+              {
+                "name": "Lupungdih HWC",
+                "col": "P"
+              }
+            ]
+          },
+          {
+            "name": "Sumit Gorai",
+            "supervisor": "Nazim Mirza",
+            "scs": [
+              {
+                "name": "Majhidih HWC",
+                "col": "L"
+              },
+              {
+                "name": "Pandra HWC",
+                "col": "M"
+              },
+              {
+                "name": "Khairi HWC",
+                "col": "N"
+              }
+            ]
+          }
+        ]
+      }
+      /*
+      , "Block 2 Name": {
+        scriptUrl: "PASTE_BLOCK_2_APPS_SCRIPT_URL_HERE",
+        mobilizers: [
+          { name: "Mobilizer Name", supervisor: "Supervisor Name", scs: [{ name: "SC 1", col: "D" }, { name: "SC 2", col: "E" }] }
+        ]
+      }
+      */
+    };
+
+    // =========================================================================
+    // 2. INDICATORS LIST (124 Indicators from PDF, using original Excel Sl. No.)
+    // =========================================================================
+    const INDICATORS = [{"sl": 1, "row": 3, "text": "Number of currently enrolled pregnant women at the sub‑center (area level)"}, {"sl": 2, "row": 4, "text": "Number of currently enrolled lactating women at the sub‑center (area level)"}, {"sl": 3, "row": 5, "text": "Number of adolescents currently present in the area"}, {"sl": 4, "row": 6, "text": "Number of children aged 0–6 months currently present in the area"}, {"sl": 5, "row": 7, "text": "Number of children aged 7–12 months currently present in the area"}, {"sl": 6, "row": 8, "text": "Number of children aged 0–2 years currently present in the area"}, {"sl": 7, "row": 9, "text": "Number of children aged 2–5 years currently present in the area"}, {"sl": 8, "row": 10, "text": "Number of eligible couples currently present in the area"}, {"sl": 9, "row": 11, "text": "Total number of newly registered pregnant women (PW) in the area"}, {"sl": 10, "row": 12, "text": "Among the total newly registered pregnant women, the number registered within the first 12 weeks of pregnancy in the area"}, {"sl": 11, "row": 13, "text": "Total number of newly registered teenage pregnant women in the area"}, {"sl": 12, "row": 14, "text": "Among the newly registered pregnant women, total number of high-risk pregnant women identified by the health system in the area"}, {"sl": 13, "row": 15, "text": "Number of pregnant women who completed at least four antenatal care (ANC) visits in the area"}, {"sl": 14, "row": 16, "text": "Total number of deliveries in the area"}, {"sl": 15, "row": 17, "text": "Total number of home deliveries in the area"}, {"sl": 16, "row": 18, "text": "Total number of live births in the area"}, {"sl": 17, "row": 19, "text": "Total number of preterm deliveries in the area"}, {"sl": 18, "row": 20, "text": "Number of low birth weight (LBW) babies in the area"}, {"sl": 19, "row": 21, "text": "Total number of stillbirths a in the area"}, {"sl": 20, "row": 22, "text": "Total number of stillbirths from the PW cohort"}, {"sl": 21, "row": 23, "text": "Total number of maternal deaths in the area"}, {"sl": 22, "row": 24, "text": "Total number maternal deaths from the PW cohort"}, {"sl": 23, "row": 25, "text": "Total no of early neonatal deaths in the area (0 to 7th day)"}, {"sl": 24, "row": 26, "text": "Total no of early neonatal deaths from the Cohort (0 to 7th day)"}, {"sl": 25, "row": 27, "text": "Total number of neonatal deaths in the area (0 to 28th day)"}, {"sl": 26, "row": 28, "text": "Total number of neonatal deaths from the Cohort (0 to 28th day)"}, {"sl": 27, "row": 29, "text": "Total no of Infant death in the area (0 to 1 year)"}, {"sl": 28, "row": 30, "text": "Total no of Infant deaths from the cohort (0 to 1 year)"}, {"sl": 29, "row": 31, "text": "Total no of U5 (0 to 5 years) child deaths reported in the area"}, {"sl": 30, "row": 32, "text": "Total no of U5 (0 to 5 years) child deaths from the cohort"}, {"sl": 31, "row": 33, "text": "Total number of pregnant women identified for cohort tracking"}, {"sl": 33, "row": 35, "text": "Total number of children for whom the newborn checklist was administered in the area"}, {"sl": 34, "row": 36, "text": "Total number of low birth weight babies identified through checklist"}, {"sl": 35, "row": 37, "text": "Total number of newborn/infant identified for cohort tracking"}, {"sl": 37, "row": 39, "text": "Total number of under-five children screened for malnutrition in the area ( do not include U2 cohort data here)"}, {"sl": 44, "row": 46, "text": "Total number of adolescent groups formed/activated (Newly formed)"}, {"sl": 45, "row": 47, "text": "Total number of male members in the adolescent groups (New members only)"}, {"sl": 46, "row": 48, "text": "Total number of female members in the adolescent groups (New members only)"}, {"sl": 47, "row": 49, "text": "Adolescents new peer leaders appointed/elected (New members only)"}, {"sl": 48, "row": 50, "text": "Adolescent girls maintaining menstrual hygiene by using sanitary napkin"}, {"sl": 49, "row": 51, "text": "Total no of AHD/Kishori Diwas organised in the area"}, {"sl": 50, "row": 52, "text": "Number of adolescents who attended Adolescent Health Day/Kishori Divas"}, {"sl": 51, "row": 53, "text": "Adolescents got screened for BMI at AHD/Kishori Diwas from the area"}, {"sl": 52, "row": 54, "text": "Total no of Adolescents detected with anaemia from AHD/Kishori Diwas in the area"}, {"sl": 53, "row": 55, "text": "Adolescents received mental health counselling through counselling session"}, {"sl": 54, "row": 56, "text": "Total no of newly identified LBW babies in the LBW Register (Intervention area)"}, {"sl": 55, "row": 57, "text": "Total no of newly identified LBW babies in the LBW Register (Non- Intervention area)"}, {"sl": 56, "row": 58, "text": "Total no of newly identified eligible couples in the Preconception Cohort"}, {"sl": 57, "row": 59, "text": "Total no of newly identified eligible couples who are under 20 years of age in the Preconception Cohort"}, {"sl": 58, "row": 60, "text": "Number of group meetings with eligible couples"}, {"sl": 59, "row": 61, "text": "Total number of eligible couples attended group meetings"}, {"sl": 60, "row": 62, "text": "Number of eligible couple attended meeting for the first time"}, {"sl": 61, "row": 63, "text": "Total nof of individuals screened for NCD in the area"}, {"sl": 62, "row": 64, "text": "Total no of idividuals identified with NCD in the area"}, {"sl": 63, "row": 65, "text": "Total number of individuals identified with hypertension in the area (from NCD screening camp)"}, {"sl": 64, "row": 66, "text": "Total number of individuals identified with diabetes in the area (from NCD screening camp)"}, {"sl": 65, "row": 67, "text": "Total number of individuals identified with cancer in the area (from NCD screening camp)"}, {"sl": 66, "row": 68, "text": "Total number of individuals identified with heart disease in the area (from NCD screening camp)"}, {"sl": 67, "row": 69, "text": "Total no of individuals identified with NCD are taken in the Cohort"}, {"sl": 85, "row": 87, "text": "Number of malnutrition screening camps organised"}, {"sl": 86, "row": 88, "text": "Number of nutrition & feeding demonstration camps organised"}, {"sl": 87, "row": 89, "text": "Number of participants in the nutrition & feeding demonstration camps"}, {"sl": 88, "row": 90, "text": "Number of adolescent received counselling from CINI Teenline"}, {"sl": 89, "row": 91, "text": "Number of mother's groups formed/activated"}, {"sl": 90, "row": 92, "text": "Total number of mothers in the groups"}, {"sl": 91, "row": 93, "text": "Number of mothers meetings conducted in the community/VHSND/ICDS"}, {"sl": 92, "row": 94, "text": "Number of mothers group covered through meetings"}, {"sl": 93, "row": 95, "text": "Total number of mothers participated in the meetings"}, {"sl": 94, "row": 96, "text": "Total number of mothers attended mothers meeting for the first time"}, {"sl": 95, "row": 97, "text": "Number of special day/event celebrated"}, {"sl": 96, "row": 98, "text": "Total number of participants in the celebration events"}, {"sl": 97, "row": 99, "text": "Number of SHG/MAS meetings organised"}, {"sl": 98, "row": 100, "text": "Number of SHG/MAS group covered"}, {"sl": 99, "row": 101, "text": "Total number of SHG/MAS members attended the meetings"}, {"sl": 100, "row": 102, "text": "Number of SHG/MAS members attended meeting for the 1st time"}, {"sl": 101, "row": 103, "text": "Number of families supported with Nutrition Garden"}, {"sl": 102, "row": 104, "text": "Number of meetings with Religious/Traditional/Community leaders"}, {"sl": 103, "row": 105, "text": "Total number of Religious/Traditional/Community leaders participated in the meetings"}, {"sl": 104, "row": 106, "text": "Number of Religious/Traditional/Community leaders participated in the meetings for the 1st time"}, {"sl": 105, "row": 107, "text": "Number of VHSNC Formed"}, {"sl": 106, "row": 108, "text": "Number of VHSNC Activated"}, {"sl": 113, "row": 115, "text": "Number of GP meetings conducted/Participated (Excluding 4th suturday meeting)"}, {"sl": 114, "row": 116, "text": "Number of GPs covered in the conducted/Participated meetings (Excluding 4th saturday meeting)"}, {"sl": 115, "row": 117, "text": "Number of VHSNDs supported"}, {"sl": 116, "row": 118, "text": "Number of PW/LW mobilized for the VHSNDs"}, {"sl": 117, "row": 119, "text": "Number of children mobilized for the VHSNDs"}, {"sl": 120, "row": 122, "text": "Number of 3rd Saturday meetings supported"}, {"sl": 121, "row": 123, "text": "Number of 4th Saturday meetings supported"}, {"sl": 122, "row": 124, "text": "Number of RI session supported"}, {"sl": 123, "row": 125, "text": "Number of children/pw mobilized for the RI session"}, {"sl": 124, "row": 126, "text": "Number of special immunization camps supported"}, {"sl": 125, "row": 127, "text": "Number of children/pw mobilized for the camp"}, {"sl": 126, "row": 128, "text": "Number of NCD screening camps supported"}, {"sl": 127, "row": 129, "text": "Number of Supushti Divas/Annaprasan supported"}, {"sl": 128, "row": 130, "text": "Number of SCs/HWCs supported with equipments"}, {"sl": 129, "row": 131, "text": "Any Other Meetings with the system"}, {"sl": 130, "row": 132, "text": "No. of Sahiya/ASHA/HHW/AWW Cluster Meeting attended"}, {"sl": 131, "row": 133, "text": "Simulation games played in the mothers meeting"}, {"sl": 145, "row": 147, "text": "NCD Screening in CommonHousehold"}, {"sl": 146, "row": 148, "text": "Total no of individuals screened for NCD in Common household"}, {"sl": 147, "row": 149, "text": "Total number of unique household reach"}, {"sl": 148, "row": 150, "text": "Total number of individuals identified with hypertension & diabetes in the area (from NCD screening camp)"}, {"sl": 149, "row": 151, "text": "Total miscarriage/abortion in the area"}, {"sl": 150, "row": 152, "text": "Total miscarriage/abortion from PW cohort"}, {"sl": 151, "row": 153, "text": "Total number of newborn/infant (Male) identified for cohort tracking"}, {"sl": 152, "row": 154, "text": "Total number of newborn/infant (Female) identified for cohort tracking"}, {"sl": 153, "row": 155, "text": "Total number of newborn/infant identified for cohort tracking from indirect register through LBW intervention"}, {"sl": 154, "row": 156, "text": "Number of meetings with adolescent groups"}, {"sl": 155, "row": 157, "text": "Number of adolescent groups covered"}, {"sl": 156, "row": 158, "text": "Number of Participant in Adolescent meeting"}, {"sl": 157, "row": 159, "text": "Number of Fathers/male meetings conducted in the community"}, {"sl": 158, "row": 160, "text": "Total number of participated in the meeting"}, {"sl": 159, "row": 161, "text": "Number of event/meeting organised at School"}, {"sl": 160, "row": 162, "text": "Number of Health screening camps supported"}, {"sl": 161, "row": 163, "text": "Number of Awarness camps organised on ANC (CBA1)"}, {"sl": 162, "row": 164, "text": "Total number of participated in the awarness camps -ANC"}, {"sl": 163, "row": 165, "text": "Number of Awarness camps organised on PNC (CBA2)"}, {"sl": 164, "row": 166, "text": "Total number of participated in the awarness camps -PNC"}, {"sl": 165, "row": 167, "text": "Number of Awarness camps organised on SRH (CBA3)"}, {"sl": 166, "row": 168, "text": "Total number of participated in the awarness camps -SRH"}, {"sl": 167, "row": 169, "text": "Number of Awarness camps organised on NCD (CBA4)"}, {"sl": 168, "row": 170, "text": "Total number of participated in the awarness camps -NCD"}, {"sl": 169, "row": 171, "text": "Number of Severe malnourished chils refer to NRC"}, {"sl": 170, "row": 172, "text": "Number of PMSMA camps supported"}];
+
+    // =========================================================================
+    // 3. APP LOGIC
+    // =========================================================================
+    const blockSelect = document.getElementById('blockSelect');
+    const monthSelect = document.getElementById('monthSelect');
+    const mobilizerSelect = document.getElementById('mobilizerSelect');
+    const infoStrip = document.getElementById('infoStrip');
+    const supNameEl = document.getElementById('supName');
+    const scBadgesEl = document.getElementById('scBadges');
+    const toolbar = document.getElementById('toolbar');
+    const searchInput = document.getElementById('searchInput');
+    const progressPill = document.getElementById('progressPill');
+    const clearDraftBtn = document.getElementById('clearDraftBtn');
+    const emptyState = document.getElementById('emptyState');
+    const indicatorsContainer = document.getElementById('indicatorsContainer');
+    const actionBar = document.getElementById('actionBar');
+    const draftStatus = document.getElementById('draftStatus');
+    const submitBtn = document.getElementById('submitBtn');
+    const printBtn = document.getElementById('printBtn');
+    const statusModal = document.getElementById('statusModal');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalMessage = document.getElementById('modalMessage');
+    const modalPrintBtn = document.getElementById('modalPrintBtn');
+    const modalCloseBtn = document.getElementById('modalCloseBtn');
+    const headerSubtitle = document.getElementById('headerSubtitle');
+    const printReceipt = document.getElementById('printReceipt');
+
+    let currentMobilizerObj = null;
+
+    function initBlocks() {
+      blockSelect.innerHTML = '';
+      Object.keys(BLOCKS).forEach(blockName => {
+        const opt = document.createElement('option');
+        opt.value = blockName;
+        opt.textContent = blockName;
+        blockSelect.appendChild(opt);
+      });
+      loadMobilizersForBlock();
+    }
+
+    function initMonths() {
+      const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      const options = [];
+      for (let yr = 26; yr <= 28; yr++) {
+        for (let m = 0; m < 12; m++) {
+          if (yr === 26 && m < 10) continue; // Start from Nov-26
+          options.push(`${months[m]}-${yr}`);
+        }
+      }
+      monthSelect.innerHTML = '';
+      options.forEach(label => {
+        const opt = document.createElement('option');
+        opt.value = label;
+        opt.textContent = label;
+        monthSelect.appendChild(opt);
+      });
+      // Default to current month if available
+      const now = new Date();
+      const curLabel = `${months[now.getMonth()]}-${String(now.getFullYear()).slice(-2)}`;
+      if (options.includes(curLabel)) {
+        monthSelect.value = curLabel;
+      }
+    }
+
+    function loadMobilizersForBlock() {
+      const blockName = blockSelect.value;
+      headerSubtitle.textContent = `CINI — Rural Health & Nutrition Project • ${blockName} Block`;
+      const list = [...(BLOCKS[blockName]?.mobilizers || [])].sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
+      mobilizerSelect.innerHTML = '<option value="">-- Select Mobilizer --</option>';
+      list.forEach(m => {
+        const opt = document.createElement('option');
+        opt.value = m.name;
+        opt.textContent = m.name;
+        mobilizerSelect.appendChild(opt);
+      });
+      currentMobilizerObj = null;
+      renderForm();
+    }
+
+    function getDraftKey() {
+      return `cini_mpr_draft__${blockSelect.value}__${monthSelect.value}__${mobilizerSelect.value}`;
+    }
+
+    function loadDraft() {
+      try {
+        return JSON.parse(localStorage.getItem(getDraftKey()) || '{}');
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveDraftValue(row, col, val) {
+      const draft = loadDraft();
+      const key = `${row}_${col}`;
+      if (val === '') {
+        delete draft[key];
+      } else {
+        draft[key] = val;
+      }
+      localStorage.setItem(getDraftKey(), JSON.stringify(draft));
+      draftStatus.textContent = 'Draft saved on device (' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + ')';
+      updateProgress();
+    }
+
+    function updateProgress() {
+      if (!currentMobilizerObj) return;
+      const cards = indicatorsContainer.querySelectorAll('.indicator-card');
+      let filledIndicators = 0;
+      cards.forEach(card => {
+        const inputs = card.querySelectorAll('input[type="number"]');
+        let anyFilled = false;
+        inputs.forEach(inp => {
+          if (inp.value !== '') {
+            anyFilled = true;
+            inp.classList.add('has-value');
+          } else {
+            inp.classList.remove('has-value');
+          }
+        });
+        if (anyFilled) filledIndicators++;
+      });
+      progressPill.textContent = `${filledIndicators} / ${INDICATORS.length} Filled`;
+      validateNewbornCohort();
+    }
+
+    // Cross-verify Sl. 35 (Row 37) === Sl. 151 Male (Row 153) + Sl. 152 Female (Row 154) per SC
+    function validateNewbornCohort() {
+      const errors = [];
+      if (!currentMobilizerObj) return errors;
+
+      const messages = [];
+      let overallState = ''; // '', 'ok', 'warn', 'error'
+
+      currentMobilizerObj.scs.forEach(sc => {
+        const inp35 = document.getElementById(`inp_37_${sc.col}`);
+        const inpMale = document.getElementById(`inp_153_${sc.col}`);
+        const inpFemale = document.getElementById(`inp_154_${sc.col}`);
+        if (!inp35 || !inpMale || !inpFemale) return;
+
+        [inp35, inpMale, inpFemale].forEach(el => {
+          el.classList.remove('is-invalid', 'is-valid');
+        });
+
+        const raw35 = inp35.value.trim();
+        const rawMale = inpMale.value.trim();
+        const rawFemale = inpFemale.value.trim();
+
+        // Skip if all 3 are blank for this SC
+        if (raw35 === '' && rawMale === '' && rawFemale === '') return;
+
+        const val35 = raw35 === '' ? null : Number(raw35);
+        const valMale = rawMale === '' ? 0 : Number(rawMale);
+        const valFemale = rawFemale === '' ? 0 : Number(rawFemale);
+        const sumMF = valMale + valFemale;
+
+        if (val35 !== null && val35 === sumMF) {
+          [inp35, inpMale, inpFemale].forEach(el => {
+            if (el.value.trim() !== '') el.classList.add('is-valid');
+          });
+          messages.push(`✓ ${sc.name}: Verified (Sl. 151 [${valMale}] + Sl. 152 [${valFemale}] = ${sumMF} matches Sl. 35)`);
+          if (!overallState) overallState = 'ok';
+        } else if (val35 === null) {
+          [inp35, inpMale, inpFemale].forEach(el => el.classList.add('is-invalid'));
+          const msg = `✗ ${sc.name}: Sl. 151 (${valMale}) + Sl. 152 (${valFemale}) = ${sumMF}, but Sl. 35 is blank.`;
+          messages.push(msg);
+          errors.push(msg);
+          overallState = 'error';
+        } else {
+          [inp35, inpMale, inpFemale].forEach(el => el.classList.add('is-invalid'));
+          const msg = `✗ ${sc.name}: Sl. 35 is ${val35}, but Sl. 151 (${valMale}) + Sl. 152 (${valFemale}) = ${sumMF}.`;
+          messages.push(msg);
+          errors.push(msg);
+          overallState = 'error';
+        }
+      });
+
+      [37, 153, 154].forEach(r => {
+        const noteEl = document.getElementById(`valNote_${r}`);
+        if (!noteEl) return;
+        if (messages.length === 0) {
+          noteEl.className = 'validation-note';
+          noteEl.innerHTML = '';
+        } else {
+          noteEl.className = `validation-note show ${overallState}`;
+          noteEl.innerHTML = messages.join('<br />');
+        }
+      });
+
+      return errors;
+    }
+
+    function renderForm() {
+      const blockName = blockSelect.value;
+      const mobName = mobilizerSelect.value;
+      const list = BLOCKS[blockName]?.mobilizers || [];
+      currentMobilizerObj = list.find(m => m.name === mobName) || null;
+
+      if (!currentMobilizerObj) {
+        infoStrip.classList.remove('visible');
+        toolbar.classList.remove('visible');
+        actionBar.classList.remove('visible');
+        emptyState.style.display = 'block';
+        indicatorsContainer.innerHTML = '';
+        return;
+      }
+
+      // Show supervisor & auto-loaded SC badges
+      supNameEl.textContent = currentMobilizerObj.supervisor;
+      scBadgesEl.innerHTML = '';
+      currentMobilizerObj.scs.forEach(sc => {
+        const span = document.createElement('span');
+        span.className = 'sc-badge';
+        span.textContent = `SC/HWC: ${sc.name}`;
+        scBadgesEl.appendChild(span);
+      });
+      infoStrip.classList.add('visible');
+      toolbar.classList.add('visible');
+      actionBar.classList.add('visible');
+      emptyState.style.display = 'none';
+
+      const draft = loadDraft();
+      const scCountClass = currentMobilizerObj.scs.length >= 3 ? 'cols-3' : 'cols-2';
+      const fragment = document.createDocumentFragment();
+
+      INDICATORS.forEach(ind => {
+        const card = document.createElement('div');
+        card.className = 'indicator-card';
+        card.dataset.search = `${ind.sl} ${ind.text.toLowerCase()}`;
+
+        let inputsHtml = '';
+        currentMobilizerObj.scs.forEach(sc => {
+          const savedVal = draft[`${ind.row}_${sc.col}`] ?? '';
+          inputsHtml += `
+            <div class="sc-input-box">
+              <label for="inp_${ind.row}_${sc.col}">SC/HWC: ${sc.name}</label>
+              <input
+                type="number"
+                inputmode="numeric"
+                min="0"
+                step="any"
+                id="inp_${ind.row}_${sc.col}"
+                data-row="${ind.row}"
+                data-sl="${ind.sl}"
+                data-col="${sc.col}"
+                data-sc="${sc.name}"
+                placeholder="Enter data"
+                value="${savedVal}"
+              />
+            </div>
+          `;
+        });
+
+        const hasCohortCheck = [37, 153, 154].includes(ind.row);
+        const noteHtml = hasCohortCheck ? `<div class="validation-note" id="valNote_${ind.row}"></div>` : '';
+
+        card.id = `card_${ind.row}`;
+        card.innerHTML = `
+          <div class="ind-header">
+            <span class="sl-badge">${ind.sl}</span>
+            <div class="ind-title">${ind.text}</div>
+          </div>
+          <div class="sc-inputs-grid ${scCountClass}">
+            ${inputsHtml}
+          </div>
+          ${noteHtml}
+        `;
+        fragment.appendChild(card);
+      });
+
+      indicatorsContainer.innerHTML = '';
+      indicatorsContainer.appendChild(fragment);
+      searchInput.value = '';
+      updateProgress();
+    }
+
+    // Event delegation for auto-saving inputs
+    indicatorsContainer.addEventListener('input', (e) => {
+      if (e.target.matches('input[type="number"]')) {
+        saveDraftValue(e.target.dataset.row, e.target.dataset.col, e.target.value);
+      }
+    });
+
+    // Filter indicators
+    searchInput.addEventListener('input', () => {
+      const q = searchInput.value.trim().toLowerCase();
+      indicatorsContainer.querySelectorAll('.indicator-card').forEach(card => {
+        card.style.display = !q || card.dataset.search.includes(q) ? '' : 'none';
+      });
+    });
+
+    // Clear draft
+    clearDraftBtn.addEventListener('click', () => {
+      if (!currentMobilizerObj) return;
+      if (!confirm(`Clear all entered numbers for ${currentMobilizerObj.name} (${monthSelect.value})?`)) return;
+      localStorage.removeItem(getDraftKey());
+      renderForm();
+      draftStatus.textContent = 'Draft cleared';
+    });
+
+    // Build printable receipt & trigger browser Print / Save as PDF
+    function printMprCopy() {
+      if (!currentMobilizerObj) return;
+      const scHeaders = currentMobilizerObj.scs.map(s => `<th>${s.name}</th>`).join('');
+      let rowsHtml = '';
+      INDICATORS.forEach(ind => {
+        const colsHtml = currentMobilizerObj.scs.map(sc => {
+          const inp = document.getElementById(`inp_${ind.row}_${sc.col}`);
+          const v = inp && inp.value !== '' ? inp.value : '-';
+          return `<td class="num">${v}</td>`;
+        }).join('');
+        rowsHtml += `<tr><td class="num">${ind.sl}</td><td>${ind.text}</td>${colsHtml}</tr>`;
+      });
+
+      printReceipt.innerHTML = `
+        <div class="print-header">
+          <img src="data:image/jpeg;base64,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" alt="CINI Logo" />
+          <div>
+            <h2 style="color:#5B211F;margin:0;">CINI — Monthly Progress Report (MPR)</h2>
+            <div style="font-size:11px;color:#555;">Rural Health &amp; Nutrition Project</div>
+          </div>
+        </div>
+        <div class="print-meta">
+          <div><strong>Block:</strong> ${blockSelect.value}</div>
+          <div><strong>Month:</strong> ${monthSelect.value}</div>
+          <div><strong>Mobilizer:</strong> ${currentMobilizerObj.name}</div>
+          <div><strong>Supervisor:</strong> ${currentMobilizerObj.supervisor}</div>
+          <div><strong>Printed On:</strong> ${new Date().toLocaleString()}</div>
+        </div>
+        <table class="print-table">
+          <thead>
+            <tr>
+              <th style="width:42px;text-align:center;">Sl.</th>
+              <th>MPR Indicator</th>
+              ${scHeaders}
+            </tr>
+          </thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>
+      `;
+      window.print();
+    }
+
+    // Submit to Google Sheets via Apps Script
+    async function submitMpr() {
+      if (!currentMobilizerObj) return;
+      const blockName = blockSelect.value;
+      const scriptUrl = BLOCKS[blockName]?.scriptUrl || '';
+
+      if (!scriptUrl || scriptUrl.includes('PASTE_')) {
+        showModal('Setup Needed', 'Please paste your Google Apps Script Web App URL into scriptUrl in index.html first.');
+        return;
+      }
+
+      const entries = [];
+      indicatorsContainer.querySelectorAll('input[type="number"]').forEach(inp => {
+        if (inp.value !== '') {
+          entries.push({
+            row: Number(inp.dataset.row),
+            col: inp.dataset.col,
+            value: Number(inp.value)
+          });
+        }
+      });
+
+      if (entries.length === 0) {
+        showModal('No Data Entered', 'Please enter at least one number before submitting.');
+        return;
+      }
+
+      const cohortErrors = validateNewbornCohort();
+      if (cohortErrors.length > 0) {
+        showModal(
+          'Verification Mismatch (Sl. 35 vs Sl. 151 & 152)',
+          cohortErrors.join(' ') + ' Please fix the highlighted numbers before submitting.'
+        );
+        const card35 = document.getElementById('card_37');
+        if (card35) card35.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
+
+      const ok = confirm(`Submit ${entries.length} entries for ${currentMobilizerObj.name} (${monthSelect.value})?`);
+      if (!ok) return;
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Submitting...';
+
+      try {
+        const payload = {
+          block: blockName,
+          month: monthSelect.value,
+          supervisor: currentMobilizerObj.supervisor,
+          mobilizer: currentMobilizerObj.name,
+          scs: currentMobilizerObj.scs,
+          entries: entries
+        };
+
+        const res = await fetch(scriptUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload),
+          redirect: 'follow'
+        });
+
+        const result = await res.json();
+        if (result.status === 'success') {
+          showModal(
+            'MPR Submitted Successfully!',
+            `${result.message} You can now download or print a PDF copy for your own records.`
+          );
+        } else {
+          showModal('Submission Error', result.message || 'Unknown error from Google Sheet.');
+        }
+      } catch (err) {
+        showModal(
+          'Connection Error',
+          'Could not reach the Google Sheet. Your draft is safely saved on this device — please check your internet and try again. (' + err.message + ')'
+        );
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Submit MPR';
+      }
+    }
+
+    function showModal(title, msg) {
+      modalTitle.textContent = title;
+      modalMessage.textContent = msg;
+      statusModal.classList.add('open');
+    }
+
+    blockSelect.addEventListener('change', loadMobilizersForBlock);
+    monthSelect.addEventListener('change', renderForm);
+    mobilizerSelect.addEventListener('change', renderForm);
+    printBtn.addEventListener('click', printMprCopy);
+    modalPrintBtn.addEventListener('click', printMprCopy);
+    submitBtn.addEventListener('click', submitMpr);
+    modalCloseBtn.addEventListener('click', () => statusModal.classList.remove('open'));
+
+    initMonths();
+    initBlocks();
+  </script>
+</body>
+</html>
